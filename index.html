@@ -160,7 +160,7 @@ const ready=(async()=>{
 const seen=()=>new Promise(q=>{const f=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',f);q()}};document.addEventListener('visibilitychange',f);f()});
 const snap=async b=>{if(window.createImageBitmap)try{return await createImageBitmap(b)}catch(e){}const u=URL.createObjectURL(b);try{return await get(u,0)}finally{URL.revokeObjectURL(u)}};
 async function play(){const id=++run,ok=()=>id===run;state='closed';B.remove('done','soft');bow.style.display='';if(poster){bx.clearRect(0,0,640,800);bx.drawImage(poster,0,0)}
-  if(env){cv.style.display='';closed.style.display='none';paint(0)}else{closed.style.display='';cam(1/.95)}
+  if(env){cv.style.display='';closed.style.display='none';paint(0)}else{closed.style.display='';cam(1)}
   await ready;await seen();await wait(650);const lim=Math.max(performance.now()+1500,born+14000);while(ok()&&!enough()&&!over&&performance.now()<lim)await wait(40);if(!ok())return;
   const N=enough()?total:0,got={},drop=k=>{if(got[k]&&got[k].close)got[k].close();got[k]=undefined},AH=14,T=2000,EV=1760;let want=0,last=-1,x=0,p=0,rest0=false;
   const pull=()=>{for(let k=Math.max(want,last+1);k<Math.min(N,want+AH);k++)if(!(k in got)&&F[k]){got[k]=null;snap(F[k]).then(b=>{got[k]=b;if(k<=last||!ok())drop(k)}).catch(()=>{got[k]=undefined})}};
