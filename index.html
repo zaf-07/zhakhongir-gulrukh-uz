@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 const MUSIC = "/zhakhongir-gulrukh-uz/GKK.mp3";
-const MUSIC_START = 0;
+const MUSIC_START = 0.33;
 </script>
 <title>Жаҳонгир ва Гулрух: никоҳ тўйига таклифнома</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -51,12 +51,12 @@ body{margin:0;overflow:hidden;color:var(--ink);background:#470e1e;font:500 17px/
 .sk i{position:absolute;width:calc(var(--z)*var(--u));height:calc(var(--z)*var(--u));margin:calc(var(--z)*var(--u)/-2);opacity:0}.sk svg{display:block;width:100%;height:100%;overflow:visible}
 .done .sk i{animation:sk 2.4s ease-in-out infinite both}
 @keyframes sk{0%{opacity:0;transform:scale(0) rotate(-25deg)}32%{opacity:1;transform:none}46%{opacity:.55;transform:scale(.72)}58%{opacity:1;transform:scale(.95)}88%,100%{opacity:0;transform:scale(0) rotate(25deg)}}
-#tip{position:absolute;left:0;right:0;top:calc(53% + 56*var(--b));bottom:0;margin:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transform:translateY(calc(1.5*var(--b)));transition:opacity .9s .25s,transform .9s .25s}
+#tip{position:absolute;left:0;right:0;top:calc(53% + 56*var(--b));bottom:0;margin:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transform:translateY(calc(1.5*var(--b)));transition:opacity .7s,transform .7s}
 #tip span{flex:none;padding:0 .06em;font:400 calc(5.6*var(--b))/1.4 Prata,"Prata Ha",Georgia,serif;white-space:nowrap;color:#f3dcb8;background:linear-gradient(100deg,#efcfa2 38%,#fffaf0 50%,#efcfa2 62%) 100% 0/280% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:sh 2.8s ease-in-out infinite}
 #tip::before,#tip::after{content:"";flex:0 1 calc(9*var(--b));height:1px;margin:0 calc(2.6*var(--b));background:#e3bd8c;opacity:.8}
-.on #tip{opacity:1;transform:none}.go #tip{opacity:0;transition:opacity .3s}.done #tip{display:none}
+.tip #tip{opacity:1;transform:none}.go #tip{opacity:0;transition:opacity .3s}.done #tip{display:none}
 @keyframes sh{70%,100%{background-position:0 0}}
-.rg{position:absolute;left:50%;top:53%;width:calc(46*var(--b));height:calc(46*var(--b));margin:calc(-23*var(--b)) 0 0 calc(-23*var(--b));border:1.5px solid #fff3d6;border-radius:50%;opacity:0;animation:rg 2.8s ease-out infinite}.rg+.rg{animation-delay:.45s}
+.rg{position:absolute;left:50%;top:53%;width:calc(46*var(--b));height:calc(46*var(--b));margin:calc(-23*var(--b)) 0 0 calc(-23*var(--b));border:1.5px solid #fff3d6;border-radius:50%;opacity:0;}.tip .rg{animation:rg 2.8s ease-out infinite}.tip .rg+.rg{animation-delay:.45s}
 @keyframes rg{0%{opacity:0;transform:scale(.3)}18%{opacity:.85}70%,100%{opacity:0;transform:scale(1.25)}}
 .go .rg{display:none}
 .soft #closed,.soft #bow{opacity:0;transition:opacity .9s ease-in-out}
@@ -153,7 +153,7 @@ const finish=()=>{state='open';if(env){cv.style.display='';closed.style.display=
 const F=[];let total=0,have=0,bytes=0,size0=0,first=0,over=false;
 const evens=()=>{for(let i=0;i<total;i+=2)if(!F[i])return false;return total>0};
 const shut=Promise.all([Promise.race([get('img/env-wine.webp').catch(()=>0),wait(1200)]),get('img/bow0-champ.webp').then(m=>{poster=m;bx.drawImage(m,0,0)}).catch(()=>0)]).then(()=>B.add('on'));
-const frames=(async()=>{await shut;const r=await fetch('img/bow.bin');if(!r.ok)throw 0;const cut=(b,o,l)=>new Blob([b.slice(o,o+l)],{type:'image/webp'});let len=null,off=0,buf=null;
+const frames=(async()=>{await shut;await Promise.race([tune,wait(2500)]);const r=await fetch('img/bow.bin');if(!r.ok)throw 0;const cut=(b,o,l)=>new Blob([b.slice(o,o+l)],{type:'image/webp'});let len=null,off=0,buf=null;
   const eat=()=>{if(!len){if(bytes<4)return;const d=new DataView(buf.buffer);total=d.getUint32(0,true);const h=4*(total+1);if(bytes<h)return void(total=0);len=[];for(let i=0;i<total;i++)len.push(d.getUint32(4+4*i,true));off=h;size0=h+len.slice(0,Math.ceil(total/2)).reduce((a,b)=>a+b,0)}
     while(have<total&&off+len[have]<=bytes){const c=Math.ceil(total/2),i=have<c?have*2:(have-c)*2+1;F[i]=cut(buf,off,len[have]);off+=len[have++]}};
   if(r.body&&r.body.getReader){const q=r.body.getReader();buf=new Uint8Array(1<<21);for(;;){const{done,value}=await q.read();if(done)break;first=first||performance.now();if(bytes+value.length>buf.length){const n=new Uint8Array(Math.max(buf.length*2,bytes+value.length));n.set(buf);buf=n}buf.set(value,bytes);bytes+=value.length;eat()}}
@@ -170,7 +170,7 @@ const seen=()=>new Promise(q=>{const f=()=>{if(!document.hidden){document.remove
 const snap=async b=>{if(window.createImageBitmap)try{return await createImageBitmap(b)}catch(e){}const u=URL.createObjectURL(b);try{return await get(u,0)}finally{URL.revokeObjectURL(u)}};
 async function play(){const id=++run,ok=()=>id===run;state='closed';B.remove('done','soft');bow.style.display='';if(poster){bx.clearRect(0,0,640,800);bx.drawImage(poster,0,0)}
   if(env){cv.style.display='';closed.style.display='none';paint(0)}else{closed.style.display='';cam(1)}
-  await ready;await seen();if(B.contains('go'))await wait(650);else{await Promise.race([tap,wait(5000)]);if(!ok())return;B.add('go')}const lim=Math.max(performance.now()+1500,born+14000);while(ok()&&!enough()&&!over&&performance.now()<lim)await wait(40);if(!ok())return;
+  await ready;await seen();if(B.contains('go')){if(id>1&&!first1)await wait(650)}else{while(ok()&&!enough()&&!over&&performance.now()<born+7000)await wait(40);await Promise.race([tune,tap,wait(4000)]);if(!ok())return;B.add('tip');await tap;if(!ok())return}first1=false;const lim=Math.max(performance.now()+1500,born+14000);while(ok()&&!enough()&&!over&&performance.now()<lim)await wait(40);if(!ok())return;
   const N=enough()?total:0,got={},drop=k=>{if(got[k]&&got[k].close)got[k].close();got[k]=undefined},AH=14,T=2000,EV=1760;let want=0,last=-1,x=0,p=0,rest0=false;
   const pull=()=>{for(let k=Math.max(want,last+1);k<Math.min(N,want+AH);k++)if(!(k in got)&&F[k]){got[k]=null;snap(F[k]).then(b=>{got[k]=b;if(k<=last||!ok())drop(k)}).catch(()=>{got[k]=undefined})}};
   pull();for(let i=0;N&&i<120&&!(got[0]&&got[2]&&got[4]);i++)await wait(16);if(!ok())return;state='play';
@@ -182,31 +182,36 @@ async function play(){const id=++run,ok=()=>id===run;state='closed';B.remove('do
     x+=dt;if(x>=T){bow.style.display='none';last=N}
     if(still){if(x>=EV)return void soft()}else if(x>EV){if(!env)return void soft();paint(Math.min(x-EV,ENV_DUR));if(x-EV>=ENV_DUR)return finish()}
     requestAnimationFrame(tick)}
-  requestAnimationFrame(tick);begin()}
-let begin=()=>{},woke=()=>false;
-const tap=new Promise(q=>{for(const t of['touchend','click','keydown'])addEventListener(t,()=>{B.add('go');q()},{once:true,capture:true})});
+  requestAnimationFrame(tick)}
+let woke=()=>false;
+let tap,tune=Promise.resolve(),first1=true;const arm=()=>{first1=true;B.remove('go','tip');tap=new Promise(q=>{const f=()=>{for(const t of['touchend','click','keydown'])removeEventListener(t,f,true);B.add('go');q()};for(const t of['touchend','click','keydown'])addEventListener(t,f,true)})};arm();
 const start=()=>{bow.style.transition='';bow.style.opacity='';play().catch(finish)};
 stage.addEventListener('click',()=>{if(state==='open'&&!woke())start()});
 addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&state==='open'){e.preventDefault();start()}});
 addEventListener('resize',()=>{size();if(env&&state!=='play')paint(state==='open'?ENV_DUR:0)});
-addEventListener('pageshow',e=>{if(e.persisted)start()});
-start();
+addEventListener('pageshow',e=>{if(e.persisted){arm();start()}});
 
 if(MUSIC)sound();
 function sound(){
-const snd=$('snd'),au=new Audio(),from=+MUSIC_START||0;au.loop=!from;au.preload='none';au.src=MUSIC;let off=false,hid=false,fresh=0,busy=false,ramp=0;
-fetch(MUSIC,{method:'HEAD'}).then(r=>{snd.hidden=!r.ok}).catch(()=>{});au.preload='metadata';frames.then(()=>{au.preload='auto'});
-if(from){au.addEventListener('loadedmetadata',()=>{if(au.currentTime<from)au.currentTime=from});au.addEventListener('ended',()=>{au.currentTime=from;au.play().catch(()=>{})})}
+const snd=$('snd'),au=new Audio(),from=+MUSIC_START||0,HEAD=400000;au.preload='none';au.src=MUSIC;let off=false,hid=false,fresh=0,used=false,a=null,full='',cut=false,at=from;
+const url=(...p)=>URL.createObjectURL(new Blob(p,{type:'audio/mpeg'})),load=u=>{au.src=u;au.preload='auto';au.load()};
+const lead=b=>{if(b[0]===73&&b[1]===68&&b[2]===51)return b.subarray(14+(b[6]<<21|b[7]<<14|b[8]<<7|b[9]));return b[0]===255&&(b[1]&224)===224?b.subarray(4):null};
+tune=shut.then(()=>fetch(MUSIC,{headers:{Range:'bytes=0-'+(HEAD-1)}})).then(async r=>{if(!r.ok)throw 0;snd.hidden=false;a=new Uint8Array(await r.arrayBuffer());const n=+((r.headers.get('Content-Range')||'').split('/')[1]||0);
+if(r.status!==206||n&&a.length>=n){full=url(a);if(!used)load(full);return}
+const p=lead(a);if(p&&!used){cut=true;load(url(p))}
+frames.then(()=>fetch(MUSIC,{headers:{Range:'bytes='+a.length+'-'}})).then(q=>{if(q.status!==206)throw 0;return q.arrayBuffer()}).then(b=>{full=url(a,b);if(!used){cut=false;load(full)}}).catch(()=>{})}).catch(()=>{});
+au.addEventListener('loadedmetadata',()=>{if(at&&au.currentTime<at)au.currentTime=at});
+au.addEventListener('ended',()=>{if(cut){at=au.currentTime;cut=false;load(full||MUSIC)}else{at=from;au.currentTime=from}au.play().catch(()=>{})});
 const mark=()=>{const on=!au.paused;B.toggle('play',on);snd.setAttribute('aria-pressed',on)};
-const go=f=>{if(busy&&!f||off||!au.paused)return;busy=true;try{au.volume=0}catch(e){}au.play().then(()=>{busy=false;clearInterval(ramp);ramp=setInterval(()=>{const v=Math.min(1,au.volume+.04);au.volume=v;if(v>=1||au.volume<v-.03)clearInterval(ramp)},70);mark()},()=>{busy=false;mark()})};
-const touch=e=>{if(!au.paused||off||e.target.closest&&e.target.closest('#snd'))return;if(!snd.hidden||state!=='open')fresh=performance.now();go(true)};
+const go=()=>{if(off||!au.paused)return;used=true;au.play().then(mark,mark)};
+const touch=e=>{if(!au.paused||off||e.target.closest&&e.target.closest('#snd'))return;if(!snd.hidden)fresh=performance.now();go()};
 for(const t of['touchend','click','keydown'])addEventListener(t,touch,true);
 woke=()=>performance.now()-fresh<700;
-begin=()=>go();if(state!=='closed')begin();
 snd.addEventListener('click',()=>{if(au.paused){off=false;B.remove('off');go()}else{off=true;B.add('off');au.pause();mark()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=!au.paused;au.pause();mark()}else if(hid){hid=false;go()}});
 addEventListener('pagehide',()=>{hid=!au.paused;au.pause();mark()})}
 
+start();
 })();
 </script>
 </body>
